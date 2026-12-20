@@ -11,6 +11,7 @@ Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về tr
 - `lunar.js`: đổi dương/âm lịch, Can Chi, giờ hoàng đạo, tiết khí (múi giờ Việt Nam)
 - `core.js`: sự kiện lặp, gộp dữ liệu (bản mới nhất thắng, dấu xoá)
 - `sync.js`: lưu trên máy, đồng bộ Google Drive, xuất/nhập JSON
+- `holidays.js`: tự thêm 1 lần các ngày lễ Việt Nam (dương và âm, lặp hàng năm) vào danh sách sự kiện; sửa/xoá được, xoá rồi không tự thêm lại
 - `config.js`: chỗ dán Google Client ID
 - `sw.js`: chạy offline (nhớ đổi tên cache trong `sw.js` khi sửa file)
 

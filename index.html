@@ -249,6 +249,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <script src="lunar.js"></script>
 <script src="core.js"></script>
 <script src="sync.js"></script>
+<script src="holidays.js"></script>
 <script src="cal.js"></script>
 
 <script>
@@ -1039,7 +1040,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 6px 0;ga
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  VQ.load();VQ.bind();CAL.init();
+  VQ.load();VQ.seedHolidays();VQ.bind();CAL.init();
   window.showTab=function(t){
     var cal=t==='cal';
     $('vCalc').classList.toggle('off',cal);

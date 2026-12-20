@@ -62,7 +62,7 @@
     /* lưới tháng */
     var first=C.jdOf(st.vy,st.vm,1),dim=L.daysInMonth(st.vy,st.vm),off=(L.weekday(first)+6)%7,rows=Math.ceil((off+dim)/7);
     h+='<div class="mn"><button data-a="prev" aria-label="Tháng trước"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>'+
-       '<span class="mt">Tháng '+st.vm+'</span><span class="mr"><button data-a="next" aria-label="Tháng sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="tdy" data-a="today">Hôm nay</button></span></div>';
+       '<span class="mt">Tháng '+st.vm+'</span><button data-a="next" aria-label="Tháng sau"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>';
     h+='<div class="gd">';
     ['T2','T3','T4','T5','T6','T7','CN'].forEach(function(d,i){h+='<div class="gh'+(i===6?' cn':'')+'">'+d+'</div>'});
     for(var i=0;i<rows*7;i++){
@@ -162,7 +162,7 @@
   }
 
   /* ---------- tất cả sự kiện ---------- */
-  var FILTERS=[['all','Tất cả'],['l','Âm lịch'],['s','Dương lịch'],['m','Hàng tháng'],['y','Hàng năm'],['n','Một lần']];
+  var FILTERS=[['all','Tất cả'],['l','Âm lịch'],['s','Dương lịch'],['m','Hàng tháng'],['y','Hàng năm'],['n','Một lần'],['h','Ngày lễ'],['o','Của tôi']];
   function openAll(){
     function build(){
     var td=C.todayJD(),rows=[],ids=VQ.events;
@@ -183,6 +183,7 @@
       var terms=fold(q).split(/\s+/).filter(Boolean),h='',n=0;
       rows.forEach(function(r){
         var e=r.ev;
+        if(flt==='h'&&e.id.indexOf('hol-')!==0)return;if(flt==='o'&&e.id.indexOf('hol-')===0)return;
         if(flt==='l'&&e.ct!=='l')return;if(flt==='s'&&e.ct!=='s')return;
         if((flt==='m'||flt==='y'||flt==='n')&&e.rp!==flt)return;
         var hay=fold(e.t+' '+(e.n||'')),ok=true;
@@ -299,7 +300,6 @@
     if(a==='day'){setView(+t.getAttribute('data-j'));render()}
     else if(a==='prev'){var m=st.vm-1,y=st.vy;if(m<1){m=12;y--}st.vm=m;st.vy=y;render()}
     else if(a==='next'){var m2=st.vm+1,y2=st.vy;if(m2>12){m2=1;y2++}st.vm=m2;st.vy=y2;render()}
-    else if(a==='today'){setView(C.todayJD());render()}
     else if(a==='add')openForm(null);
     else if(a==='edit'){var e=VQ.events[t.getAttribute('data-id')];if(e&&!e.x)openForm(e)}
   }
