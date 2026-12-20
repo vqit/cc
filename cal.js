@@ -6,6 +6,7 @@
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var pad2=C.pad2;
   var CHEV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var EDIT_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
   function fold(t){
     t=String(t).toLowerCase().replace(/đ/g,'d');
     try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}
@@ -163,7 +164,7 @@
       if(C.startJD(n)===null){err.textContent='Ngày âm lịch này không tồn tại';return}
       VQ.upsert(n);ovClose('ovB');refreshAll();
     });
-    q('f_t').focus();
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   }
 
   /* ---------- tất cả sự kiện ---------- */
@@ -199,7 +200,7 @@
         n++;
         var rem=r.nx===null?'Đã qua':(r.nx===td?'Hôm nay':'còn '+(r.nx-td)+' ngày');
         var nxs=r.nx===null?'':(e.rp==='n'?' · '+L.WD[L.weekday(r.nx)]:' → '+L.WD[L.weekday(r.nx)]+', '+C.fmtJD(r.nx));
-        h+='<div class="er" data-id="'+e.id+'"><div class="r1"><b>'+esc(e.t)+'</b><span class="rem'+(r.nx===td?' tdy2':'')+'">'+rem+'</span></div>'+
+        h+='<div class="er" data-id="'+e.id+'"><div class="r1"><b>'+esc(e.t)+'</b><span class="r1r"><span class="rem'+(r.nx===td?' tdy2':'')+'">'+rem+'</span><button class="edb" data-a="edit" data-id="'+e.id+'" aria-label="Sửa sự kiện">'+EDIT_SVG+'</button></span></div>'+
            '<div class="r2"><span class="bd '+e.ct+'">'+(e.ct==='l'?'Âm':'Dương')+'</span><span>'+esc(C.recurText(e))+esc(nxs)+'</span></div>'+
            (e.n?'<div class="ntw"><div class="nt">'+esc(e.n)+'</div><button class="nxb" data-a="tog" aria-label="Xem đầy đủ ghi chú">'+CHEV+'</button></div>':'')+'</div>';
       });
@@ -222,8 +223,8 @@
     $('a_l').addEventListener('click',function(ev2){
       var tg=ev2.target.closest&&ev2.target.closest('[data-a="tog"]');
       if(tg){ev2.stopPropagation();tg.parentNode.classList.toggle('open');return}
-      var r=ev2.target.closest&&ev2.target.closest('.er');
-      if(r){var e=VQ.events[r.getAttribute('data-id')];if(e&&!e.x)openForm(e)}
+      var ed=ev2.target.closest&&ev2.target.closest('[data-a="edit"]');
+      if(ed){ev2.stopPropagation();var e=VQ.events[ed.getAttribute('data-id')];if(e&&!e.x)openForm(e)}
     });
   }
 
