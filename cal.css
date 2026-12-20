@@ -78,7 +78,7 @@ select.fi{background-image:none}
 .r1r{display:flex;align-items:center;gap:6px;flex:none}
 .edb{flex:none;color:#3f51b5;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .edb:active{background:#e8eaf6}
-.rem{font-size:13px;color:#3f51b5;white-space:nowrap}
+.rem{font-size:26px;color:#3f51b5;white-space:nowrap}
 .rem.tdy2{font-weight:600}
 .r2{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:13px;color:#777}
 .bd{display:inline-block;flex:none;font-size:11px;padding:2px 8px;border-radius:6px}
