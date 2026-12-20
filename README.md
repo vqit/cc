@@ -1,7 +1,8 @@
 # vuquangit calculator v3 (Máy tính + Lịch)
 
-Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch.
-Biểu tượng 3 gạch ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
+Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch (mở thẳng "Tất cả sự kiện").
+Chữ đỏ "vuquangit" ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
+Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về trang chủ), Tất cả sự kiện, Đổi DL - AL, chọn ngày.
 
 ## Các file
 

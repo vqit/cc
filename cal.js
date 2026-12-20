@@ -6,7 +6,6 @@
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var pad2=C.pad2;
   var CHEV='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  var CAL_ICON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/><path d="M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01"/></svg>';
   function fold(t){
     t=String(t).toLowerCase().replace(/đ/g,'d');
     try{t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}
@@ -14,7 +13,7 @@
   }
 
   var today=C.todayJD();
-  var st={sel:today,vy:0,vm:0,hd:true};
+  var st={sel:today,vy:0,vm:0,screen:'home'},allDraw=null;
   function setView(jd){var s=L.date(jd);st.sel=jd;st.vy=s[2];st.vm=s[1]}
   setView(today);
 
@@ -39,12 +38,13 @@
   function render(){
     today=C.todayJD();
     var el=$('calS');if(!el)return;
-    var sel=st.sel,s=L.date(sel),l=L.lunarOfJD(sel),now=new Date();
+    var sel=st.sel,s=L.date(sel),l=L.lunarOfJD(sel);
     var evs=VQ.events,isToday=sel===today;
     var h='';
     h+='<div class="ct">Tháng '+st.vm+', '+st.vy+'</div>';
-    h+='<div class="tb"><button data-a="all">Tất cả sự kiện</button><button data-a="conv">Đổi DL - AL</button><button data-a="jump" aria-label="Chọn ngày để chạy đến">'+CAL_ICON+'</button></div>';
-    h+='<div class="sd"><span class="bn">'+s[0]+'</span><div><div class="wd">'+L.WD[L.weekday(sel)]+'</div><div class="rl">'+esc(relLabel(sel))+'</div></div></div>';
+    l._jd=sel;
+    h+='<div class="sd"><span class="bn">'+s[0]+'</span><div class="sdl"><div class="wd">'+L.WD[L.weekday(sel)]+'</div><div class="rl">'+esc(relLabel(sel))+'</div></div>'+
+       '<div class="lu"><div class="lk">ÂM LỊCH</div><div class="lrow"><span class="ld">'+l.d+'</span><div><div class="lm">'+esc(monthName(l))+'</div><div class="ly">Năm '+L.ccName(L.yearCC(l.y))+'</div></div></div><div class="tiet">Tiết '+L.tiet(sel)+'</div></div></div>';
     var onDay=C.eventsOn(evs,sel);
     if(isToday&&onDay.length){
       onDay.slice(0,3).forEach(function(e){h+='<button class="blink" data-a="edit" data-id="'+e.id+'">'+esc(e.t)+'</button>'});
@@ -54,18 +54,6 @@
       C.remindersOn(evs,today).forEach(function(r){
         h+='<button class="rmd" data-a="edit" data-id="'+r.ev.id+'"><b>'+(r.days===1?'Ngày mai':r.days+' ngày nữa')+'</b>: '+esc(r.ev.t)+'</button>';
       });
-    }
-    l._jd=sel;
-    var ccY=L.ccName(L.yearCC(l.y)),ccM=L.ccName(L.monthCC(l.m,l.y)),ccD=L.ccName(L.dayCC(sel));
-    var hr=isToday?L.hourCC(now.getHours(),sel):L.hourCC(0,sel);
-    h+='<div class="lc"><div class="lg"><div><div class="lk">ÂM LỊCH</div><div class="ld">'+l.d+'</div><div class="lm">'+esc(monthName(l))+'</div><div class="ly">Năm '+ccY+'</div></div>'+
-       '<div class="cc">Tháng '+ccM+'<br>Ngày '+ccD+'<br>Giờ '+L.ccName(hr)+'</div></div>'+
-       '<div class="lf"><span>Tiết '+L.tiet(sel)+'</span>'+(isToday?'<span>'+pad2(now.getHours())+':'+pad2(now.getMinutes())+' · Giờ '+L.CHI[L.hourIdx(now.getHours())]+'</span>':'')+'</div></div>';
-    h+='<div class="hdr" data-a="hd"><span>Giờ Hoàng đạo</span><span class="chv'+(st.hd?' up':'')+'">'+CHEV+'</span></div>';
-    if(st.hd){
-      h+='<div class="hg">';
-      L.goodHours(sel).forEach(function(g){h+='<div>'+g.chi+' '+g.range+'</div>'});
-      h+='</div>';
     }
     if(!isToday&&onDay.length){
       h+='<div class="sl">Sự kiện ngày này</div>';
@@ -90,12 +78,13 @@
   /* ---------- lớp phủ ---------- */
   function ovOpen(id,title,body,onClose){
     var o=$(id);
-    o.innerHTML='<div class="oh"><b>'+esc(title)+'</b><button data-a="ovx">Đóng</button></div><div class="ob" id="'+id+'B">'+body+'</div>';
+    o.innerHTML=(id==='ovB'?'<div class="oh"><b>'+esc(title)+'</b></div>':'')+'<div class="ob" id="'+id+'B">'+body+'</div>';
     o.classList.add('on');
     o._close=onClose||null;
+    updateNav();
     return $(id+'B');
   }
-  function ovClose(id){var o=$(id);o.classList.remove('on');o.innerHTML='';if(o._close){var f=o._close;o._close=null;f()}}
+  function ovClose(id){var o=$(id);o.classList.remove('on');o.innerHTML='';if(o._close){var f=o._close;o._close=null;f()}updateNav()}
   function anyOv(){return $('ovA').classList.contains('on')||$('ovB').classList.contains('on')}
 
   function opts(a,b,sel){var s='';for(var i=a;i<=b;i++)s+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+i+'</option>';return s}
@@ -175,6 +164,7 @@
   /* ---------- tất cả sự kiện ---------- */
   var FILTERS=[['all','Tất cả'],['l','Âm lịch'],['s','Dương lịch'],['m','Hàng tháng'],['y','Hàng năm'],['n','Một lần']];
   function openAll(){
+    function build(){
     var td=C.todayJD(),rows=[],ids=VQ.events;
     for(var id in ids){var e=ids[id];if(e.x)continue;rows.push({ev:e,nx:C.nextOcc(e,td)})}
     rows.sort(function(a,b){
@@ -182,10 +172,13 @@
       if(a.nx===null)return 1;if(b.nx===null)return -1;
       return a.nx-b.nx||(a.ev.c||0)-(b.ev.c||0);
     });
+      return rows;
+    }
     var flt='all',q='';
     var body='<input class="fi" id="a_q" placeholder="Tìm sự kiện hoặc ghi chú" autocomplete="off"><div class="chs" id="a_f"></div><div class="al" id="a_l"></div>';
     ovOpen('ovA','Tất cả sự kiện',body);
     function draw(){
+      var td=C.todayJD(),rows=build();
       var fe=$('a_f');fe.innerHTML=FILTERS.map(function(x){return '<button data-f="'+x[0]+'"'+(x[0]===flt?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
       var terms=fold(q).split(/\s+/).filter(Boolean),h='',n=0;
       rows.forEach(function(r){
@@ -210,7 +203,7 @@
         if(nt.scrollHeight<=nt.clientHeight+1)nt.parentNode.classList.add('short');
       }
     }
-    draw();
+    draw();allDraw=draw;
     $('a_q').addEventListener('input',function(){q=this.value;draw()});
     $('a_f').addEventListener('click',function(ev2){var v=ev2.target.getAttribute&&ev2.target.getAttribute('data-f');if(v){flt=v;draw()}});
     $('a_l').addEventListener('click',function(ev2){
@@ -260,7 +253,7 @@
       go.style.display='';
     }
     $('c_m').addEventListener('click',function(ev2){var v=ev2.target.getAttribute&&ev2.target.getAttribute('data-v');if(v&&v!==mode){mode=v;paintIn()}});
-    $('c_go').addEventListener('click',function(){if(target!==null){setView(target);ovClose('ovA');render()}});
+    $('c_go').addEventListener('click',function(){if(target!==null)goHome(target)});
     paintIn();
   }
 
@@ -271,12 +264,33 @@
       '<div class="fl">Chạy đến ngày</div><input class="fi" type="date" id="j_d" value="'+s[2]+'-'+pad2(s[1])+'-'+pad2(s[0])+'"><div class="fb"><button id="j_t">Hôm nay</button><span style="flex:1"></span><button class="sv" id="j_go">Đi tới</button></div>');
     $('j_go').addEventListener('click',function(){
       var v=$('j_d').value.split('-');if(v.length!==3||!v[0])return;
-      setView(C.jdOf(+v[0],+v[1],+v[2]));ovClose('ovA');render();
+      goHome(C.jdOf(+v[0],+v[1],+v[2]));
     });
-    $('j_t').addEventListener('click',function(){setView(C.todayJD());ovClose('ovA');render()});
+    $('j_t').addEventListener('click',function(){goHome(C.todayJD())});
   }
 
-  function refreshAll(){render()}
+  function refreshAll(){render();if(allDraw)allDraw()}
+
+  /* ---------- thanh điều hướng ---------- */
+  function updateNav(){
+    var nv=$('calNav');if(!nv)return;
+    var b=nv.children;
+    for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-n')===st.screen);
+    var fab=$('calFab');
+    if(fab)fab.style.display=((st.screen==='home'||st.screen==='all')&&!$('ovB').classList.contains('on'))?'':'none';
+  }
+  function goHome(jd){
+    ovClose('ovB');ovClose('ovA');allDraw=null;
+    setView(jd===undefined||jd===null?C.todayJD():jd);
+    st.screen='home';render();updateNav();
+  }
+  function goScreen(n){
+    if(n==='home'){goHome();return}
+    ovClose('ovB');
+    st.screen=n;allDraw=null;
+    if(n==='all')openAll();else if(n==='conv')openConv();else openJump();
+    updateNav();
+  }
 
   /* ---------- sự kiện bấm ---------- */
   function onClick(ev){
@@ -286,16 +300,13 @@
     else if(a==='prev'){var m=st.vm-1,y=st.vy;if(m<1){m=12;y--}st.vm=m;st.vy=y;render()}
     else if(a==='next'){var m2=st.vm+1,y2=st.vy;if(m2>12){m2=1;y2++}st.vm=m2;st.vy=y2;render()}
     else if(a==='today'){setView(C.todayJD());render()}
-    else if(a==='hd'){st.hd=!st.hd;render()}
-    else if(a==='all')openAll();
-    else if(a==='conv')openConv();
-    else if(a==='jump')openJump();
     else if(a==='add')openForm(null);
     else if(a==='edit'){var e=VQ.events[t.getAttribute('data-id')];if(e&&!e.x)openForm(e)}
   }
 
   function init(){
     $('calS').addEventListener('click',onClick);
+    $('calNav').addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-n]');if(b)goScreen(b.getAttribute('data-n'))});
     $('calFab').addEventListener('click',function(){openForm(null)});
     ['ovA','ovB'].forEach(function(id){
       $(id).addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-a="ovx"]');if(t)ovClose(id)});
@@ -308,7 +319,7 @@
       }
     });
     setInterval(function(){if($('vCal').classList.contains('on')&&!anyOv()){var nt=C.todayJD();if(nt!==today&&st.sel===today)setView(nt);render()}},30000);
-    render();
+    render();updateNav();
   }
-  root.CAL={init:init,refresh:function(){if($('calS'))render()},closeOverlays:function(){ovClose('ovB');ovClose('ovA')},isOverlayOpen:anyOv};
+  root.CAL={init:init,open:function(){goScreen('all')},refresh:function(){if($('calS')){render();if(allDraw)allDraw()}},closeOverlays:function(){ovClose('ovB');ovClose('ovA');allDraw=null;st.screen='home';updateNav()},isOverlayOpen:anyOv};
 })(window);
