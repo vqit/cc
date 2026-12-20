@@ -2,7 +2,7 @@
 
 Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch (mở thẳng "Tất cả sự kiện").
 Chữ đỏ "vuquangit" ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
-Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về trang chủ), Tất cả sự kiện, Đổi DL - AL, chọn ngày.
+Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về trang chủ), Tất cả sự kiện, Đổi DL - AL, chọn ngày, tìm kiếm (hiện ô tìm sự kiện, mặc định ẩn).
 
 ## Các file
 

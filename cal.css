@@ -102,8 +102,12 @@ select.fi{background-image:none}
 #bk .it:disabled{opacity:.5}
 
 /* thanh điều hướng của Lịch */
-#calNav{display:none;flex:none;align-items:center;gap:20px;height:42px;padding:0 14px;background:#fff;border-bottom:.5px solid #dcdcdc}
+#calNav{display:none;flex:none;align-items:center;gap:16px;overflow-x:auto;height:42px;padding:0 14px;background:#fff;border-bottom:.5px solid #dcdcdc}
 #calNav button{position:relative;height:42px;display:flex;align-items:center;color:#3f51b5;font-size:15px;font-weight:500;white-space:nowrap}
 #calNav button.on{font-weight:700}
 #calNav button.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:#3f51b5}
 #calNav button:active{opacity:.6}
+#calNav button[data-n=search]{height:34px;padding:0 4px;margin-left:-6px;border-radius:10px;flex:none}
+#calNav button[data-n=search].sa{background:#e4e6f2}
+#a_h{margin-bottom:6px}
+#a_s{margin-top:10px}

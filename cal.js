@@ -13,7 +13,7 @@
   }
 
   var today=C.todayJD();
-  var st={sel:today,vy:0,vm:0,screen:'home'},allDraw=null;
+  var st={sel:today,vy:0,vm:0,screen:'home',search:false},allDraw=null,searchFn=null;
   function setView(jd){var s=L.date(jd);st.sel=jd;st.vy=s[2];st.vm=s[1]}
   setView(today);
 
@@ -34,6 +34,14 @@
     return 'Tháng '+L.LM[l.m-1]+(l.l?' nhuận':'')+' ('+(L.monthLength(l._jd)===30?'Đ':'T')+')';
   }
 
+  /* khối đầu trang: tháng/năm, ngày dương lớn, khối âm lịch */
+  function headHTML(jd,vm,vy){
+    var s=L.date(jd),l=L.lunarOfJD(jd);l._jd=jd;
+    return '<div class="ct">Tháng '+vm+', '+vy+'</div>'+
+      '<div class="sd"><span class="bn">'+s[0]+'</span><div class="sdl"><div class="wd">'+L.WD[L.weekday(jd)]+'</div><div class="rl">'+esc(relLabel(jd))+'</div></div>'+
+      '<div class="lu"><div class="lk">ÂM LỊCH</div><div class="lrow"><span class="ld">'+l.d+'</span><div><div class="lm">'+esc(monthName(l))+'</div><div class="ly">Năm '+L.ccName(L.yearCC(l.y))+'</div></div></div><div class="tiet">Tiết '+L.tiet(jd)+'</div></div></div>';
+  }
+
   /* ---------- màn hình chính của lịch ---------- */
   function render(){
     today=C.todayJD();
@@ -41,10 +49,7 @@
     var sel=st.sel,s=L.date(sel),l=L.lunarOfJD(sel);
     var evs=VQ.events,isToday=sel===today;
     var h='';
-    h+='<div class="ct">Tháng '+st.vm+', '+st.vy+'</div>';
-    l._jd=sel;
-    h+='<div class="sd"><span class="bn">'+s[0]+'</span><div class="sdl"><div class="wd">'+L.WD[L.weekday(sel)]+'</div><div class="rl">'+esc(relLabel(sel))+'</div></div>'+
-       '<div class="lu"><div class="lk">ÂM LỊCH</div><div class="lrow"><span class="ld">'+l.d+'</span><div><div class="lm">'+esc(monthName(l))+'</div><div class="ly">Năm '+L.ccName(L.yearCC(l.y))+'</div></div></div><div class="tiet">Tiết '+L.tiet(sel)+'</div></div></div>';
+    h+=headHTML(sel,st.vm,st.vy);
     var onDay=C.eventsOn(evs,sel);
     if(isToday&&onDay.length){
       onDay.slice(0,3).forEach(function(e){h+='<button class="blink" data-a="edit" data-id="'+e.id+'">'+esc(e.t)+'</button>'});
@@ -175,10 +180,12 @@
       return rows;
     }
     var flt='all',q='';
-    var body='<input class="fi" id="a_q" placeholder="Tìm sự kiện hoặc ghi chú" autocomplete="off"><div class="chs" id="a_f"></div><div class="al" id="a_l"></div>';
+    st.search=false;
+    var body='<div id="a_h"></div><div id="a_s" style="display:none"><input class="fi" id="a_q" placeholder="Tìm sự kiện hoặc ghi chú" autocomplete="off"></div><div class="chs" id="a_f"></div><div class="al" id="a_l"></div>';
     ovOpen('ovA','Tất cả sự kiện',body);
     function draw(){
-      var td=C.todayJD(),rows=build();
+      var td=C.todayJD(),rows=build(),ts=L.date(td);
+      $('a_h').innerHTML=headHTML(td,ts[1],ts[2]);
       var fe=$('a_f');fe.innerHTML=FILTERS.map(function(x){return '<button data-f="'+x[0]+'"'+(x[0]===flt?' class="on"':'')+'>'+x[1]+'</button>'}).join('');
       var terms=fold(q).split(/\s+/).filter(Boolean),h='',n=0;
       rows.forEach(function(r){
@@ -206,6 +213,11 @@
     }
     draw();allDraw=draw;
     $('a_q').addEventListener('input',function(){q=this.value;draw()});
+    searchFn=function(on){
+      st.search=!!on;$('a_s').style.display=on?'':'none';
+      if(on)$('a_q').focus();else{$('a_q').value='';q='';draw()}
+      updateNav();
+    };
     $('a_f').addEventListener('click',function(ev2){var v=ev2.target.getAttribute&&ev2.target.getAttribute('data-f');if(v){flt=v;draw()}});
     $('a_l').addEventListener('click',function(ev2){
       var tg=ev2.target.closest&&ev2.target.closest('[data-a="tog"]');
@@ -276,19 +288,28 @@
   function updateNav(){
     var nv=$('calNav');if(!nv)return;
     var b=nv.children;
-    for(var i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-n')===st.screen);
+    for(var i=0;i<b.length;i++){var n=b[i].getAttribute('data-n');
+      if(n==='search')b[i].classList.toggle('sa',st.screen==='all'&&st.search);
+      else b[i].classList.toggle('on',n===st.screen)}
     var fab=$('calFab');
     if(fab)fab.style.display=((st.screen==='home'||st.screen==='all')&&!$('ovB').classList.contains('on'))?'':'none';
   }
   function goHome(jd){
-    ovClose('ovB');ovClose('ovA');allDraw=null;
+    ovClose('ovB');ovClose('ovA');allDraw=null;searchFn=null;st.search=false;
     setView(jd===undefined||jd===null?C.todayJD():jd);
     st.screen='home';render();updateNav();
   }
   function goScreen(n){
     if(n==='home'){goHome();return}
+    if(n==='search'){
+      var was=st.screen==='all'&&st.search;
+      ovClose('ovB');
+      if(st.screen!=='all')goScreen('all');
+      if(searchFn)searchFn(!was);
+      return;
+    }
     ovClose('ovB');
-    st.screen=n;allDraw=null;
+    st.screen=n;allDraw=null;searchFn=null;st.search=false;
     if(n==='all')openAll();else if(n==='conv')openConv();else openJump();
     updateNav();
   }
@@ -321,5 +342,5 @@
     setInterval(function(){if($('vCal').classList.contains('on')&&!anyOv()){var nt=C.todayJD();if(nt!==today&&st.sel===today)setView(nt);render()}},30000);
     render();updateNav();
   }
-  root.CAL={init:init,open:function(){goScreen('all')},refresh:function(){if($('calS')){render();if(allDraw)allDraw()}},closeOverlays:function(){ovClose('ovB');ovClose('ovA');allDraw=null;st.screen='home';updateNav()},isOverlayOpen:anyOv};
+  root.CAL={init:init,open:function(){goScreen('all')},refresh:function(){if($('calS')){render();if(allDraw)allDraw()}},closeOverlays:function(){ovClose('ovB');ovClose('ovA');allDraw=null;searchFn=null;st.search=false;st.screen='home';updateNav()},isOverlayOpen:anyOv};
 })(window);
