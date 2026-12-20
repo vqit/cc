@@ -2,7 +2,7 @@
 #vCal{display:none;flex:1;min-height:0;position:relative;background:#ececec;color:#111}
 #vCal.on{display:block}
 .cs{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 0;-webkit-user-select:none;user-select:none}
-.cs .sp{height:96px}
+.cs .sp{height:24px}
 .fab{position:fixed;z-index:35;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#3f51b5;color:#fff;border-radius:24px;padding:12px 18px;font-size:16px;font-weight:500;box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .fab:active{background:#33429a}
 .ct{font-size:24px;font-weight:600}
@@ -20,6 +20,8 @@
 .lu .tiet{font-size:13px;color:#777;margin-top:1px}
 .blink{display:block;width:100%;text-align:left;font-size:40px;font-weight:500;line-height:1.15;padding:2px 0;animation:bkc 1s steps(1) infinite;overflow-wrap:anywhere}
 @keyframes bkc{0%,100%{color:#1f5fbf}50%{color:#d0281a}}
+.blink.dn{animation:none;color:#9a9a9a}
+.rmd.dn{color:#9a9a9a}
 .more{font-size:14px;color:#777;margin:2px 0}
 .rmd{display:block;width:100%;text-align:left;font-size:15px;color:#1f5fbf;padding:3px 0}
 .rmd b{font-weight:500}
@@ -27,9 +29,9 @@
 .se{display:block;width:100%;text-align:left;background:#fff;border:.5px solid #dcdcdc;border-radius:12px;padding:10px 12px;margin-bottom:6px}
 .se b{display:block;font-weight:500;font-size:16px}
 .se span{display:block;font-size:13px;color:#777;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mn{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.mn{display:flex;align-items:center;justify-content:space-between;margin:44px 0 8px}
 .mn button{color:#3f51b5;display:flex;align-items:center;min-height:36px}
-.mn .mt{font-size:19px;font-weight:600;flex:1;text-align:center}
+.mn .mt{font-size:19px;font-weight:600;flex:1;text-align:center;-webkit-touch-callout:none}
 .gd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border:.5px solid #dcdcdc;border-radius:12px;overflow:hidden}
 .gh{text-align:center;font-size:13px;color:#777;padding:7px 0;background:#f1f1f1;border-bottom:.5px solid #e2e2e2}
 .gh.cn{color:#c62828}
@@ -76,14 +78,25 @@ select.fi{background-image:none}
 .r1{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .r1 b{font-weight:500;font-size:16px;overflow-wrap:anywhere}
 .r1r{display:flex;align-items:center;gap:6px;flex:none}
+.acol{display:flex;flex-direction:column;align-items:center;gap:2px}
+.dnb{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:#3f51b5}
+.dnb i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid #3f51b5;box-sizing:border-box}
+.dnb i svg{display:none}
+.dnb.on i{background:#3f51b5}
+.dnb.on i svg{display:block}
+.dnb.off{opacity:.3}
+.dnb.act i{border-color:#d0281a;animation:dnp 1s steps(1) infinite}
+@keyframes dnp{0%,100%{border-color:#d0281a}50%{border-color:#ffb3ab}}
+.dnb:active{background:#e8eaf6}
 .edb{flex:none;color:#3f51b5;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .edb:active{background:#e8eaf6}
-.rem{font-size:26px;color:#3f51b5;white-space:nowrap}
+.rem{font-size:13px;color:#3f51b5;white-space:nowrap}
 .rem.tdy2{font-weight:600}
 .r2{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:13px;color:#777}
+.r2 .dn2{font-size:26px;line-height:1.1}
 .bd{display:inline-block;flex:none;font-size:11px;padding:2px 8px;border-radius:6px}
-.bd.l{background:#e8eaf6;color:#3f51b5}
-.bd.s{background:#ececec;color:#555}
+.bd.s{background:#e8eaf6;color:#3f51b5}
+.bd.l{background:#ececec;color:#777}
 .ntw{display:flex;align-items:flex-start;gap:6px;margin-top:8px;font-size:14px;color:#444}
 .nt{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 .ntw.open .nt{display:block;-webkit-line-clamp:unset;overflow:visible}
@@ -111,5 +124,9 @@ select.fi{background-image:none}
 #calNav button:active{opacity:.6}
 #calNav button[data-n=search]{height:34px;padding:0 4px;margin-left:-6px;border-radius:10px;flex:none}
 #calNav button[data-n=search].sa{background:#e4e6f2}
-#a_h{margin-bottom:6px}
+#a_h{margin-bottom:30px}
 #a_s{margin-top:10px}
+
+/* Lịch (n): n đỏ rực nhấp nháy khi có sự kiện sắp/đang tới */
+.bdg{color:#ff1a1a;font-weight:700;animation:bdgb 1s steps(1) infinite}
+@keyframes bdgb{0%,100%{opacity:1}50%{opacity:.25}}

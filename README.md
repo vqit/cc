@@ -2,7 +2,9 @@
 
 Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch (mở thẳng "Tất cả sự kiện").
 Chữ đỏ "vuquangit" ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
-Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về trang chủ), Tất cả sự kiện, Đổi DL - AL, chọn ngày, tìm kiếm (hiện ô tìm sự kiện, mặc định ẩn).
+Trong Lịch có thanh điều hướng luôn ở trên cùng: Hôm nay (về trang chủ), Tất cả sự kiện, tìm kiếm (hiện ô tìm sự kiện, mặc định ẩn).
+Bấm giữ hoặc bấm đúp vào chữ "Tháng .." giữa hai nút < > để chọn ngày/tháng/năm chạy đến. Nút "+ Thêm sự kiện" chỉ có ở màn Tất cả sự kiện (mặc định lọc "Của tôi", còn Tất cả / Ngày lễ).
+Chữ "Lịch (n)" trên thanh tiêu đề: (n) đỏ nhấp nháy khi có n sự kiện đang trong thời gian nhắc trước (hoặc tới ngày sự kiện) mà chưa bấm hoàn thành; hết ngày sự kiện thì tắt. Nút tròn ở mỗi dòng sự kiện (trên cây bút) = đã hoàn thành kỳ này, chỉ bấm được khi đã tới ngày nhắc hoặc ngày sự kiện, bấm lần nữa để bỏ.
 
 ## Các file
 

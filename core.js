@@ -12,7 +12,7 @@
   function fmtJD(jd){var s=L.date(jd);return pad2(s[0])+'/'+pad2(s[1])+'/'+s[2]}
 
   /* ---------- sự kiện ----------
-     {id,t,n,ct:'s'|'l',d,m,y,lp:0|1,rp:'n'|'m'|'y',rd:số ngày nhắc trước,c:tạo,u:sửa,x?:1 đã xoá} */
+     {id,t,n,ct:'s'|'l',d,m,y,lp:0|1,rp:'n'|'m'|'y',rd:số ngày nhắc trước,c:tạo,u:sửa,dn?:ngày JD kỳ đã hoàn thành,x?:1 đã xoá} */
   function startJD(ev){
     if(ev.ct==='s'){
       var dd=Math.min(ev.d,L.daysInMonth(ev.y,ev.m));
@@ -67,6 +67,13 @@
     for(var id in events){var e=events[id];if(!e.x&&e.rd>0&&matches(e,jd+e.rd))out.push({ev:e,days:e.rd})}
     return out;
   }
+  /* kỳ sự kiện đang báo: trả về JD ngày sự kiện nếu hôm nay nằm trong [ngày sự kiện - rd, ngày sự kiện], ngược lại null */
+  function activeOcc(ev,td){
+    if(!ev||ev.x)return null;
+    var rd=ev.rd>0?ev.rd:0;
+    for(var k=0;k<=rd;k++)if(matches(ev,td+k))return td+k;
+    return null;
+  }
   function recurText(ev){
     var base=pad2(ev.d)+(ev.rp==='y'?'/'+pad2(ev.m):'')+(ev.ct==='l'?' âm':'');
     if(ev.rp==='n')return pad2(ev.d)+'/'+pad2(ev.m)+'/'+ev.y+(ev.ct==='l'?(ev.lp?' âm (nhuận)':' âm'):'');
@@ -87,6 +94,7 @@
     if(!d||!m||!y)return null;
     var e={id:r.id,t:r.t.trim().slice(0,100),n:typeof r.n==='string'?r.n.slice(0,MAXNOTE):'',ct:ct,d:d,m:m,y:y,
       lp:r.lp?1:0,rp:rp,rd:num(r.rd,0,60,1),c:num(r.c,0,4e12,u),u:u};
+    var dn=num(r.dn,0,1e8,0);if(dn)e.dn=dn; /* dn = ngày (JD) của kỳ sự kiện đã bấm hoàn thành */
     return e;
   }
   function cleanCalc(r){
@@ -185,7 +193,7 @@
   }
 
   var api={uid:uid,hash:hash,pad2:pad2,jdOf:jdOf,todayJD:todayJD,fmtJD:fmtJD,startJD:startJD,matches:matches,nextOcc:nextOcc,
-    eventsOn:eventsOn,remindersOn:remindersOn,recurText:recurText,cleanEvent:cleanEvent,cleanCalc:cleanCalc,cleanDoc:cleanDoc,
+    eventsOn:eventsOn,remindersOn:remindersOn,activeOcc:activeOcc,recurText:recurText,cleanEvent:cleanEvent,cleanCalc:cleanCalc,cleanDoc:cleanDoc,
     mergeMaps:mergeMaps,mergeDocs:mergeDocs,liveOnly:liveOnly,replaceDoc:replaceDoc,count:count,oldestEvent:oldestEvent,
     histId:histId,calcToMap:calcToMap,mapToCalc:mapToCalc,MAXNOTE:MAXNOTE};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Core=api;
