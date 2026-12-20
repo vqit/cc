@@ -196,6 +196,17 @@
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   }
 
+  /* dòng Âm/Dương + ngày: luôn 1 dòng, chữ tự co nếu dài */
+  function fitRows(){
+    var r2=document.querySelectorAll('#a_l .r2');
+    for(var i=0;i<r2.length;i++){
+      var el=r2[i],fs=13;
+      el.style.fontSize=fs+'px';
+      while(el.scrollWidth>el.clientWidth+1&&fs>7){fs-=0.5;el.style.fontSize=fs+'px'}
+    }
+  }
+  window.addEventListener('resize',function(){if(allDraw)fitRows()});
+
   /* ---------- tất cả sự kiện ---------- */
   var FILTERS=[['all','Tất cả'],['h','Ngày lễ'],['o','Của tôi']];
   function openAll(){
@@ -225,7 +236,7 @@
         for(var i=0;i<terms.length;i++)if(hay.indexOf(terms[i])<0){ok=false;break}
         if(!ok)return;
         n++;
-        var rem=r.nx===null?'Đã qua':(r.nx===td?'Hôm nay':'còn '+(r.nx-td)+' ngày');
+        var rem=r.nx===null?'Đã qua':(r.nx===td?'Hôm nay':'còn <span class="rn">'+(r.nx-td)+'</span> ngày');
         var nxs=r.nx===null?'':(e.rp==='n'?' · '+L.WD[L.weekday(r.nx)]:' → '+L.WD[L.weekday(r.nx)]+', '+C.fmtJD(r.nx));
         var ao=C.activeOcc(e,td),isDone=ao!==null&&e.dn===ao;
         var dcls='dnb'+(ao===null?' off':(isDone?' on':' act'));
@@ -235,6 +246,7 @@
       });
       var le=$('a_l');
       le.innerHTML=h||'<div class="emp">'+(q.trim()?'Không tìm thấy sự kiện':'Chưa có sự kiện nào ở mục này. Bấm "+ Thêm sự kiện" để thêm.')+'</div>';
+      fitRows();
       var nts=le.querySelectorAll('.nt');
       for(var i=0;i<nts.length;i++){
         var nt=nts[i];
