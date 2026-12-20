@@ -1,1 +1,36 @@
-# cc
+# vuquangit calculator v3 (Máy tính + Lịch)
+
+Một app PWA duy nhất. Mặc định mở vào Máy tính; bấm "Lịch" trên thanh tiêu đề để sang Lịch.
+Biểu tượng 3 gạch ở góc trái mở mục Sao lưu (Đồng bộ Google Drive, Xuất JSON, Nhập JSON).
+
+## Các file
+
+- `index.html`: giao diện, máy tính, khởi động
+- `cal.js`, `cal.css`: màn hình Lịch
+- `lunar.js`: đổi dương/âm lịch, Can Chi, giờ hoàng đạo, tiết khí (múi giờ Việt Nam)
+- `core.js`: sự kiện lặp, gộp dữ liệu (bản mới nhất thắng, dấu xoá)
+- `sync.js`: lưu trên máy, đồng bộ Google Drive, xuất/nhập JSON
+- `config.js`: chỗ dán Google Client ID
+- `sw.js`: chạy offline (nhớ đổi tên cache trong `sw.js` khi sửa file)
+
+## Cách đồng bộ hoạt động
+
+- Mỗi sự kiện và mỗi dòng lịch sử máy tính có mã riêng và giờ sửa gần nhất.
+- Bấm "Đồng bộ Google Drive": app lấy dữ liệu trên Drive, gộp với dữ liệu trên máy (bản nào mới hơn thì thắng), rồi ghi kết quả về cả hai nơi.
+- Máy bị Apple xoá bộ nhớ: bấm Đồng bộ là kéo lại toàn bộ từ Drive.
+- Xoá một sự kiện hoặc dòng lịch sử: nội dung bị xoá sạch, trên Drive chỉ còn "dấu xoá" (mã + giờ xoá) để các máy khác biết đã xoá, tránh bị sống lại.
+- Trước mỗi lần ghi đè, app giữ bản cũ thành file sao lưu trên Drive, chỉ giữ 3 bản gần nhất.
+- Dữ liệu nằm trong thư mục ẩn của app trên Drive (không thấy trong Drive thường, không lẫn file khác).
+- "Dữ liệu từ" là ngày tạo của sự kiện cũ nhất.
+
+## Tạo Google Client ID (làm một lần)
+
+1. Vào https://console.cloud.google.com, tạo Project mới.
+2. APIs & Services > Library > bật "Google Drive API".
+3. APIs & Services > OAuth consent screen: chọn External, điền tên app và email, thêm email của bạn vào Test users.
+4. Data Access (Scopes) > thêm scope `.../auth/drive.appdata`.
+5. Credentials > Create credentials > OAuth client ID > loại "Web application".
+6. Authorized JavaScript origins: thêm `https://vqit.github.io` (đúng địa chỉ trang GitHub Pages của app).
+7. Copy Client ID, dán vào `config.js`, upload lại lên GitHub.
+
+Mỗi người dùng Drive của chính họ. Người khác muốn dùng chung thì Xuất JSON rồi gửi cho họ Nhập JSON.
